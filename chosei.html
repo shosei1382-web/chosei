@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日程調整</title>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --white: #ffffff;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --ok: #16a34a;
+    --ok-bg: #dcfce7;
+    --maybe: #d97706;
+    --maybe-bg: #fef3c7;
+    --ng: #dc2626;
+    --ng-bg: #fee2e2;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'BIZ UDPGothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--text); }
+  .container { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+  input[type=text], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'BIZ UDPGothic', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.15s;
+  }
+  input[type=text]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--white);
+  }
+  .date-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .date-row { display: flex; gap: 8px; align-items: center; }
+  .date-row input { flex: 1; }
+  .rm-btn {
+    width: 32px; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rm-btn:hover { background: var(--ng-bg); border-color: var(--ng); color: var(--ng); }
+  .add-link {
+    font-size: 13px;
+    color: var(--accent);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    text-decoration: none;
+  }
+  .add-link:hover { text-decoration: underline; }
+  .btn {
+    display: block; width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'BIZ UDPGothic', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn:active { transform: scale(0.98); }
+  .btn.ghost {
+    background: var(--white);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.ghost:hover { background: var(--bg); }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Share */
+  .share-box {
+    background: var(--accent-light);
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .share-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  .url-wrap {
+    background: var(--white);
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 11px;
+    color: var(--accent);
+    word-break: break-all;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    max-height: 72px;
+    overflow-y: auto;
+  }
+  .copy-btn {
+    font-size: 12px;
+    padding: 6px 14px;
+    border: 1px solid #93c5fd;
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--accent);
+    cursor: pointer;
+    font-family: 'BIZ UDPGothic', sans-serif;
+    font-weight: 700;
+  }
+  .copy-btn:hover { background: var(--accent-light); }
+
+  /* Vote */
+  .poll-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .poll-meta { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+  .vote-hint {
+    display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .hint-item { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 6px;
+    font-size: 13px; font-weight: 700;
+  }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.maybe { background: var(--maybe-bg); color: var(--maybe); }
+  .chip.ng { background: var(--ng-bg); color: var(--ng); }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    padding: 6px 8px; text-align: center;
+    border-bottom: 2px solid var(--border);
+  }
+  thead th.d { text-align: left; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td { padding: 10px 8px; text-align: center; vertical-align: middle; }
+  tbody td.d { text-align: left; font-size: 14px; white-space: nowrap; }
+  .choice {
+    width: 38px; height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.1s;
+    font-family: 'BIZ UDPGothic', sans-serif;
+    color: var(--muted);
+  }
+  .choice:hover { background: var(--border); }
+  .choice.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .choice.maybe { background: var(--maybe-bg); border-color: var(--maybe); color: var(--maybe); }
+  .choice.ng { background: var(--ng-bg); border-color: var(--ng); color: var(--ng); }
+
+  .name-row { display: flex; gap: 8px; margin-top: 14px; }
+  .name-row input { flex: 1; }
+  .submit-btn {
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'BIZ UDPGothic', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .submit-btn:hover { background: #1d4ed8; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .msg.ok { color: var(--ok); }
+  .msg.err { color: var(--ng); }
+
+  /* Result */
+  .result-row { margin-bottom: 14px; }
+  .result-row:last-child { margin-bottom: 0; }
+  .result-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 5px;
+  }
+  .result-date { font-size: 14px; font-weight: 700; }
+  .result-cnt { font-size: 12px; color: var(--muted); }
+  .bar-bg {
+    height: 7px; background: var(--bg);
+    border-radius: 4px; overflow: hidden; margin-bottom: 5px;
+    border: 1px solid var(--border);
+  }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s; }
+  .voters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .vchip {
+    font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 700;
+  }
+  .vok { background: var(--ok-bg); color: var(--ok); }
+  .vmaybe { background: var(--maybe-bg); color: var(--maybe); }
+  .vng { background: var(--ng-bg); color: var(--ng); }
+  .best-tag {
+    font-size: 10px; background: var(--accent); color: #fff;
+    padding: 2px 7px; border-radius: 20px; margin-left: 6px; font-weight: 700;
+  }
+  .new-url-box { margin-top: 14px; }
+  .new-url-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  @media (max-width: 480px) {
+    .container { padding: 16px 10px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">日程<span>調整</span></div>
+  <span style="font-size:12px;color:#6b7280;margin-left:4px;">— 休日出勤・社内向け</span>
+</div>
+
+<div class="container">
+
+  <!-- 作成ページ -->
+  <div id="page-create" class="page active">
+    <div class="card">
+      <div class="card-title">タイトル</div>
+      <input type="text" id="ev-title" placeholder="例：5月休日出勤日の調整">
+    </div>
+    <div class="card">
+      <div class="card-title">候補日</div>
+      <div class="date-list" id="date-list"></div>
+      <a class="add-link" onclick="addDate()">＋ 候補日を追加</a>
+    </div>
+    <button class="btn" onclick="createPoll()">共有リンクを発行する</button>
+    <div id="share-area" style="display:none;margin-top:4px;">
+      <div class="share-box">
+        <div class="share-title">このリンクをメンバーに送ってください</div>
+        <div class="url-wrap" id="share-url"></div>
+        <button class="copy-btn" id="copy-btn1" onclick="copyUrl('share-url','copy-btn1')">URLをコピー</button>
+      </div>
+      <button class="btn ghost" style="margin-top:10px;" onclick="goVote()">自分も回答する</button>
+    </div>
+  </div>
+
+  <!-- 回答ページ -->
+  <div id="page-vote" class="page">
+    <div id="vote-err" style="display:none;padding:40px;text-align:center;color:#dc2626;font-size:14px;"></div>
+    <div id="vote-body" style="display:none;">
+      <div class="card">
+        <div class="poll-title" id="v-title"></div>
+        <div class="poll-meta">○ 参加可　△ 調整可　× 不可　で回答してください</div>
+        <div class="vote-hint">
+          <div class="hint-item"><span class="chip ok">○</span> 参加可</div>
+          <div class="hint-item"><span class="chip maybe">△</span> 調整可</div>
+          <div class="hint-item"><span class="chip ng">×</span> 不可</div>
+        </div>
+        <table>
+          <thead><tr>
+            <th class="d">候補日</th>
+            <th>○</th><th>△</th><th>×</th>
+          </tr></thead>
+          <tbody id="vote-tbody"></tbody>
+        </table>
+        <div class="name-row">
+          <input type="text" id="voter-name" placeholder="あなたの名前">
+          <button class="submit-btn" onclick="submitVote()">回答する</button>
+        </div>
+        <div class="msg" id="vote-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">現在の集計</div>
+        <div id="result-area"><span style="font-size:13px;color:#6b7280;">まだ回答がありません</span></div>
+        <div id="new-url-box" class="new-url-box" style="display:none;">
+          <div class="divider"></div>
+          <div class="new-url-label">回答済みの最新URLをメンバーに共有</div>
+          <div class="url-wrap" id="new-url"></div>
+          <button class="copy-btn" id="copy-btn2" onclick="copyUrl('new-url','copy-btn2')">URLをコピー</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let pollData = null;
+let choices = {};
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function addDate(val){
+  const list = document.getElementById('date-list');
+  const row = document.createElement('div'); row.className = 'date-row';
+  const inp = document.createElement('input'); inp.type='text';
+  inp.placeholder = '例：5月3日（土）';
+  if(val) inp.value = val;
+  const btn = document.createElement('button'); btn.className='rm-btn'; btn.innerHTML='×';
+  btn.onclick = ()=> row.remove();
+  row.appendChild(inp); row.appendChild(btn); list.appendChild(row);
+  inp.focus();
+}
+
+function enc(d){ return btoa(unescape(encodeURIComponent(JSON.stringify(d)))); }
+function dec(s){ return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+
+function createPoll(){
+  const title = document.getElementById('ev-title').value.trim();
+  const dates = [...document.querySelectorAll('#date-list .date-row input')]
+    .map(i=>i.value.trim()).filter(Boolean);
+  if(!title){ alert('タイトルを入力してください'); return; }
+  if(!dates.length){ alert('候補日を1つ以上入力してください'); return; }
+  const data = {title, dates, votes:[]};
+  const url = location.href.split('#')[0]+'#'+enc(data);
+  document.getElementById('share-url').textContent = url;
+  document.getElementById('share-area').style.display = 'block';
+}
+
+function copyUrl(srcId, btnId){
+  const text = document.getElementById(srcId).textContent;
+  navigator.clipboard.writeText(text).catch(()=>{
+    const t=document.createElement('textarea'); t.value=text;
+    document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+  });
+  const btn = document.getElementById(btnId);
+  btn.textContent='コピーしました！';
+  setTimeout(()=>{ btn.textContent='URLをコピー'; },2000);
+}
+
+function goVote(){
+  const url = document.getElementById('share-url').textContent;
+  const hash = url.split('#')[1];
+  if(hash) loadVote(hash);
+}
+
+function loadVote(hash){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-vote').classList.add('active');
+  document.getElementById('vote-err').style.display='none';
+  document.getElementById('vote-body').style.display='none';
+  try{
+    pollData = dec(hash);
+    choices = {};
+    document.getElementById('v-title').textContent = pollData.title;
+    buildTable(pollData.dates);
+    renderResult(pollData.votes, pollData.dates);
+    document.getElementById('vote-body').style.display='block';
+    document.getElementById('new-url-box').style.display='none';
+  }catch(e){
+    const el=document.getElementById('vote-err');
+    el.textContent='URLが無効です: '+e.message; el.style.display='block';
+  }
+}
+
+function buildTable(dates){
+  const tb = document.getElementById('vote-tbody'); tb.innerHTML='';
+  dates.forEach((d,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="d">${esc(d)}</td>
+      <td><button class="choice" onclick="pick(${i},'ok',this)">○</button></td>
+      <td><button class="choice" onclick="pick(${i},'maybe',this)">△</button></td>
+      <td><button class="choice" onclick="pick(${i},'ng',this)">×</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function pick(i,v,btn){
+  choices[i]=v;
+  btn.closest('tr').querySelectorAll('.choice').forEach(b=>b.classList.remove('ok','maybe','ng'));
+  btn.classList.add(v);
+}
+
+function submitVote(){
+  const name=document.getElementById('voter-name').value.trim();
+  const msg=document.getElementById('vote-msg');
+  if(!name){msg.textContent='名前を入力してください';msg.className='msg err';return;}
+  if(Object.keys(choices).length<pollData.dates.length){
+    msg.textContent='すべての候補日に回答してください';msg.className='msg err';return;
+  }
+  pollData.votes = pollData.votes.filter(v=>v.name!==name);
+  pollData.votes.push({name,choices:{...choices}});
+  msg.textContent=name+'さんの回答を登録しました';msg.className='msg ok';
+  choices={};
+  document.querySelectorAll('.choice').forEach(b=>b.classList.remove('ok','maybe','ng'));
+  document.getElementById('voter-name').value='';
+  renderResult(pollData.votes, pollData.dates);
+  const newUrl=location.href.split('#')[0]+'#'+enc(pollData);
+  document.getElementById('new-url').textContent=newUrl;
+  document.getElementById('new-url-box').style.display='block';
+}
+
+function renderResult(votes,dates){
+  const area=document.getElementById('result-area'); area.innerHTML='';
+  if(!votes||!votes.length){
+    area.innerHTML='<span style="font-size:13px;color:#6b7280;">まだ回答がありません</span>';return;
+  }
+  const counts=dates.map((_,i)=>({
+    ok:   votes.filter(v=>v.choices[i]==='ok').length,
+    maybe:votes.filter(v=>v.choices[i]==='maybe').length,
+    ng:   votes.filter(v=>v.choices[i]==='ng').length,
+    total:votes.length,
+    okV:  votes.filter(v=>v.choices[i]==='ok').map(v=>v.name),
+    maybeV:votes.filter(v=>v.choices[i]==='maybe').map(v=>v.name),
+    ngV:  votes.filter(v=>v.choices[i]==='ng').map(v=>v.name),
+  }));
+  const best=Math.max(...counts.map(c=>c.ok*2+c.maybe));
+  dates.forEach((d,i)=>{
+    const c=counts[i];
+    const isBest=(c.ok*2+c.maybe)===best&&best>0;
+    const pct=c.total?Math.round(c.ok/c.total*100):0;
+    const okB=c.okV.map(n=>`<span class="vchip vok">${esc(n)}</span>`).join('');
+    const maybeB=c.maybeV.map(n=>`<span class="vchip vmaybe">${esc(n)}</span>`).join('');
+    const ngB=c.ngV.map(n=>`<span class="vchip vng">${esc(n)}</span>`).join('');
+    const div=document.createElement('div'); div.className='result-row';
+    div.innerHTML=`
+      <div class="result-head">
+        <span class="result-date">${esc(d)}${isBest?'<span class="best-tag">最有力</span>':''}</span>
+        <span class="result-cnt">○${c.ok} △${c.maybe} ×${c.ng} / ${c.total}人</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="voters">${okB}${maybeB}${ngB}</div>`;
+    area.appendChild(div);
+  });
+}
+
+addDate(); addDate(); addDate();
+
+const h=location.hash.replace('#','');
+if(h) loadVote(h);
+window.addEventListener('hashchange',()=>{
+  const id=location.hash.replace('#','');
+  if(id) loadVote(id);
+});
+</script>
+</body>
+</html>
